@@ -1,14 +1,18 @@
-# One Question Market — demo video script (DRAFT — film AFTER 1 Dec)
+# One Question Market — demo video script (READY TO FILM — updated 2 Dec 2026)
 
-> **DO NOT FILM THIS YET.** This script is a draft for after the entry
-> market is created on **1 Dec 2026**, when the build window opens. The
-> video cannot be filmed until the entry market exists: today the app has
-> no market to trade on (MARKET_PDA is still empty) and only shows a
-> DEMO-labelled preview. Film only after the market PDA is pasted into
-> `src/config.ts` and the live YES/NO prices show on the page.
+> **READY.** The entry market was created **1 Dec 2026** and is wired into
+> the app (`src/config.ts` `MARKET_PDA`).
 >
-> No market address or price is written in this script — fill in the real
-> ones from the live page on filming day.
+> - Question: **"Will SOL close above $75 on Dec 5?"** (SOL was $73.15 at creation)
+> - Market PDA: `Hp5niX9y4GtNZrSC4CjwoPmysBJ3YpBnuRZBB23M2eoa`
+> - Market ID: `151994979752360`
+> - Market link: https://pm-amm-devnet.vercel.app/market/151994979752360
+> - Live app: https://skymiller1509-blip.github.io/one-question-market/
+> - Closes Dec 5, 23:59 UTC. Trade size 5 mUSDC per tap. Winners claim 1 mUSDC per winning token.
+>
+> **$X fix done 2 Dec:** the "How this resolves" box now reads
+> "above **$75**" on the live page — rebuilt and republished, so the
+> video never shows $X on screen.
 
 **Length:** max 3 minutes (pitch video limit). Target 2 minutes 30 seconds.
 **Format:** phone screen recording, landscape, captions on. Read aloud in
@@ -33,7 +37,7 @@ price on Dec 5."
 - **On screen (large text, bottom third):** "ONE QUESTION. ONE TAP. YES OR NO."
 - **Show:** the live app, already open, with the question and the two live
   prices visible. No logo, no greeting, no loading screen.
-- **Say:** "Will SOL close above [strike price — read it off the screen]
+- **Say:** "Will SOL close above $75
   on December 5th? This is One Question Market."
 
 ### 0:05–0:20 — PROBLEM, one sentence, one named user
@@ -54,7 +58,7 @@ price on Dec 5."
    gives you a burner wallet in the browser and funds it with test mUSDC,
    so a judge can trade in one tap too."
 3. **Show your position.** "There is my position. If SOL closes above
-   [strike] on Dec 5, YES pays out. If not, NO does."
+   $75 on Dec 5, YES pays out. If not, NO does."
 4. **Show the resolution rule on the page.** "The rule is written on the
    page before you trade: the market resolves on the Pyth SOL/USD price
    at the close, and winners claim 1 mUSDC each."
@@ -96,9 +100,10 @@ price on Dec 5."
 
 ## Before filming — checklist
 
-- [ ] Entry market created (1 Dec, build window open)
-- [ ] Market PDA pasted into `src/config.ts` `MARKET_PDA`
-- [ ] Live YES/NO prices visible on the deployed page
+- [x] Entry market created (1 Dec 2026, "Will SOL close above $75 on Dec 5?")
+- [x] Market PDA pasted into `src/config.ts` `MARKET_PDA` (verified 2 Dec)
+- [x] **$X placeholder fixed 2 Dec:** resolution box now reads "$75" on the live page
+- [ ] Live YES/NO prices visible on the deployed page — **not re-checked 2 Dec:** a plain page fetch returned no readable content (JS app), which proves nothing either way. Check on the phone on filming day.
 - [ ] One test YES buy and one test NO buy work end to end
 - [ ] Strike price and resolution rule visible on the page
 - [ ] 60-second insurance capture of the flow working, saved separately
