@@ -182,7 +182,7 @@ export default function App() {
         <h2>How this resolves — read before you trade</h2>
         <p>
           At the close on Dec 5, 2026, the creator reads the Pyth SOL/USD
-          price feed. If SOL closed above $X, YES wins. If not, NO wins.
+          price feed. If SOL closed above $75, YES wins. If not, NO wins.
         </p>
         <p>
           Winners claim 1 mUSDC per winning token. Resolution is manual: the
