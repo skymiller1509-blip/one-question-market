@@ -75,6 +75,7 @@ Open the live link above. The three markets are live: pick a question, see live 
 - Devnet only, test mUSDC, no real money, no real users or volume.
 - Resolution is automated, but there is no dispute window yet: the first price read after the close decides the market, and that is final.
 - The server-side resolver reads the Pyth price from Hermes when it can; Hermes returns 401 from this server's network, so the resolver falls back to CoinGecko and logs the source in the resolution record. The app shows the Pyth price live in the browser when Hermes is reachable there, and labels the CoinGecko fallback when it is not.
+- The pm-AMM faucet currently pays test mUSDC but no SOL (seen 3 Dec 2026: 1000 mUSDC, 0 SOL, "solSkipped: reserve"), so a brand-new burner wallet may have no SOL for fees. The app falls back to a standard devnet SOL airdrop, and if that also fails it says so plainly instead of letting the first trade fail.
 - The three markets are the whole product: one question each, no order book, no charts.
 
 ## Status
