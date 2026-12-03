@@ -1,0 +1,16 @@
+{
+  "market": "FnsBNEMB597BYGBTW4iH97Jy164WTEWpujwfbcQb5FC5",
+  "marketId": "43944790779574",
+  "name": "Quickstart 2026-11-18T21:35",
+  "strike": 75,
+  "authority": "DfdEcF6h3bnTQx8Myf8fHqKRZyUABhEjxxuY29KLUGD",
+  "endTs": "2026-11-18T22:35:00.000Z",
+  "checkedAt": "2026-12-03T14:07:39.505Z",
+  "priceSource": "coingecko",
+  "priceUsd": 65.88,
+  "priceAt": "2026-12-03T14:07:42.356Z",
+  "decidedSide": "no",
+  "status": "resolved",
+  "winningSide": "no",
+  "resolveTx": "31xcvLL4DjBPJVfozvTaJZouyKLvBDWfKF1L4gx7vE1r2mqKhafT8vhLckesxhtszJsoBwpatDtc7Z23B1Dmt9S6"
+}
