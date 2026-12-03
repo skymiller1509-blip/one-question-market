@@ -109,7 +109,9 @@ export async function fundBurner(connection: Connection, owner: PublicKey): Prom
       const retry = Number(res.headers.get("Retry-After")) || undefined;
       return { funded: false, reason: body.error ?? `faucet ${res.status}`, retryAfterSecs: retry };
     }
-    await connection.confirmTransaction(body.signature, "confirmed");
+    const confirmed = await confirmSig(connection, body.signature);
+    if (!confirmed)
+      return { funded: false, reason: "faucet tx did not confirm — try again in a few seconds" };
     return { funded: true, signature: body.signature, usdc: body.amount, sol: body.sol ?? 0 };
   } catch (e) {
     // fetch() only throws on network / CORS failures, with a cryptic message.
@@ -118,7 +120,34 @@ export async function fundBurner(connection: Connection, owner: PublicKey): Prom
   }
 }
 
-/** Below these, `ensureFunded` asks the faucet for a top-up. */
+/** Confirm a signature without trusting the websocket: race the normal
+ * confirm against a 15s timeout, then fall back to polling the signature
+ * status over plain HTTP. Returns true iff the tx reached confirmed or
+ * finalized. On this VM (and on flaky networks) the ws-based confirm can
+ * hang long after the tx has landed — never let funding hang on it. */
+async function confirmSig(connection: Connection, sig: string): Promise<boolean> {
+  try {
+    await Promise.race([
+      connection.confirmTransaction(sig, "confirmed"),
+      new Promise((_, rej) =>
+        setTimeout(() => rej(new Error("confirm timeout")), 15000),
+      ),
+    ]);
+    return true;
+  } catch {
+    for (let i = 0; i < 6; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const st = await connection.getSignatureStatus(sig).catch(() => null);
+      if (
+        st?.value?.confirmationStatus === "confirmed" ||
+        st?.value?.confirmationStatus === "finalized"
+      )
+        return true;
+      if (st?.value?.err) return false;
+    }
+    return false;
+  }
+}
 export const LOW = { sol: 0.003, usdc: 10 };
 
 /** Fund the wallet if it is low on SOL or mUSDC. */
@@ -126,7 +155,24 @@ export async function ensureFunded(connection: Connection, owner: PublicKey) {
   const before = await getBalances(connection, owner);
   if (before.sol >= LOW.sol && before.usdc >= LOW.usdc) return { balances: before, fund: null };
   const fund = await fundBurner(connection, owner);
-  return { balances: fund.funded ? await getBalances(connection, owner) : before, fund };
+  let balances = fund.funded ? await getBalances(connection, owner) : before;
+  // The pm-AMM faucet sometimes pays mUSDC but no SOL (its SOL reserve
+  // runs dry — seen 3 Dec 2026: 1000 mUSDC, 0 SOL, "solSkipped: reserve").
+  // A wallet with no SOL cannot pay fees, so fall back to a standard
+  // devnet airdrop of 1 SOL before giving up.
+  let airdrop: { ok: boolean; reason?: string } | null = null;
+  if (balances.sol < LOW.sol) {
+    try {
+      const sig = await connection.requestAirdrop(owner, LAMPORTS_PER_SOL);
+      const confirmed = await confirmSig(connection, sig);
+      if (!confirmed) throw new Error("airdrop did not confirm");
+      balances = await getBalances(connection, owner);
+      airdrop = { ok: true };
+    } catch (e) {
+      airdrop = { ok: false, reason: e instanceof Error ? e.message : String(e) };
+    }
+  }
+  return { balances, fund, airdrop };
 }
 
 // ---- signing client -------------------------------------------------------
