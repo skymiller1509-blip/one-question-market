@@ -148,14 +148,32 @@ async function confirmSig(connection: Connection, sig: string): Promise<boolean>
     return false;
   }
 }
+/** Read balances, retrying once on an RPC failure, then throw a plain
+ * error. A single flaky RPC call must never kill the whole funding flow
+ * silently — the caller turns this into a visible error state. */
+async function readBalances(connection: Connection, owner: PublicKey): Promise<Balances> {
+  try {
+    return await getBalances(connection, owner);
+  } catch {
+    await new Promise((r) => setTimeout(r, 2000));
+    try {
+      return await getBalances(connection, owner);
+    } catch (e) {
+      throw new Error(
+        `could not read your wallet balance from devnet (${e instanceof Error ? e.message : String(e)})`,
+      );
+    }
+  }
+}
+
 export const LOW = { sol: 0.003, usdc: 10 };
 
 /** Fund the wallet if it is low on SOL or mUSDC. */
 export async function ensureFunded(connection: Connection, owner: PublicKey) {
-  const before = await getBalances(connection, owner);
+  const before = await readBalances(connection, owner);
   if (before.sol >= LOW.sol && before.usdc >= LOW.usdc) return { balances: before, fund: null };
   const fund = await fundBurner(connection, owner);
-  let balances = fund.funded ? await getBalances(connection, owner) : before;
+  let balances = fund.funded ? await readBalances(connection, owner) : before;
   // The pm-AMM faucet sometimes pays mUSDC but no SOL (its SOL reserve
   // runs dry — seen 3 Dec 2026: 1000 mUSDC, 0 SOL, "solSkipped: reserve").
   // A wallet with no SOL cannot pay fees, so fall back to a standard
@@ -166,7 +184,7 @@ export async function ensureFunded(connection: Connection, owner: PublicKey) {
       const sig = await connection.requestAirdrop(owner, LAMPORTS_PER_SOL);
       const confirmed = await confirmSig(connection, sig);
       if (!confirmed) throw new Error("airdrop did not confirm");
-      balances = await getBalances(connection, owner);
+      balances = await readBalances(connection, owner);
       airdrop = { ok: true };
     } catch (e) {
       airdrop = { ok: false, reason: e instanceof Error ? e.message : String(e) };
