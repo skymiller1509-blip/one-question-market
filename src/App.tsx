@@ -84,6 +84,28 @@ export default function App() {
   const [solPrice, setSolPrice] = useState<SolPrice>(null);
   const [soundOn, setSoundOn] = useState(soundEnabled());
   const [ThreeBg, setThreeBg] = useState<React.ComponentType | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  // Copy the burner wallet address (works in every wallet state — the
+  // address exists as soon as the keypair is created, long before funding
+  // finishes, so it can be handed over to be funded with SOL directly).
+  const copyAddress = useCallback(async () => {
+    if (!publicKey) return;
+    const addr = publicKey.toBase58();
+    try {
+      await navigator.clipboard.writeText(addr);
+    } catch {
+      // Fallback for browsers without clipboard permission.
+      const ta = document.createElement("textarea");
+      ta.value = addr;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [publicKey]);
 
   // 3D background loads separately: if Three.js fails, the page keeps its
   // Christmas CSS (gradient, snow, glossy cards) and trading still works.
@@ -445,8 +467,24 @@ export default function App() {
 
         <div className="card">
           <h2>Your burner wallet</h2>
+          {publicKey ? (
+            <>
+              <p className="mono">{publicKey.toBase58()}</p>
+              <button className="small-btn" onClick={copyAddress}>
+                {copied ? "Copied!" : "Copy wallet address"}
+              </button>
+            </>
+          ) : (
+            <p>Creating your wallet…</p>
+          )}
           {status === "loading" || status === "funding" ? (
-            <p>Setting up your one-tap wallet…</p>
+            <>
+              <p>Setting up your one-tap wallet…</p>
+              <p className="muted">
+                Copy the address above and send it to be funded with SOL for
+                fees — the faucet is out of SOL right now.
+              </p>
+            </>
           ) : status === "error" ? (
             <>
               <p>
@@ -454,13 +492,16 @@ export default function App() {
                 fresh wallet, or come back once the hackathon faucet is
                 refilled.
               </p>
+              <p className="muted">
+                Or copy the address above and send it to be funded with SOL
+                directly — that works even when the faucet is dry.
+              </p>
               <button className="small-btn" onClick={() => reset()}>
                 New wallet
               </button>
             </>
           ) : (
             <>
-              <p className="mono">{publicKey?.toBase58() ?? ""}</p>
               <p>
                 Balance: {balances?.usdc ?? 0} mUSDC · {balances?.sol ?? 0} SOL
               </p>
