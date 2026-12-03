@@ -1,12 +1,16 @@
+/* One Question Market — Christmas night theme. Fun, gold, snowy, wow.
+   Deep pine-night gradient so the gold, red and green pop. */
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: #0f172a;
-  color: #e2e8f0;
+  font-family: "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, #06251f 0%, #0b2a4a 48%, #141031 100%);
+  background-attachment: fixed;
+  color: #f1f5f9;
+  min-height: 100vh;
 }
 
 a {
@@ -14,9 +18,54 @@ a {
 }
 
 .page {
-  max-width: 640px;
+  position: relative;
+  max-width: 680px;
   margin: 0 auto;
   padding: 20px 16px 48px;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Falling snow (CSS dots, behind the content but above the 3D canvas). */
+.snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.snow .flake {
+  position: absolute;
+  top: -12px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.85;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-4vh) translateX(0);
+  }
+  50% {
+    transform: translateY(52vh) translateX(14px);
+  }
+  100% {
+    transform: translateY(108vh) translateX(-8px);
+  }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .badge {
@@ -24,35 +73,58 @@ a {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 4px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #f59e0b;
+  background: linear-gradient(90deg, #ffd700, #f59e0b);
   color: #1c1917;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+}
+
+.sound-toggle {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #ffd700;
+  background: rgba(255, 215, 0, 0.12);
+  color: #ffd700;
+  cursor: pointer;
   margin-bottom: 12px;
 }
 
 h1 {
-  font-size: 28px;
-  line-height: 1.2;
+  font-family: "Mountains of Christmas", "Baloo 2", cursive;
+  font-size: 44px;
+  line-height: 1.05;
   margin: 0 0 8px;
+  color: #ffd700;
+  text-shadow:
+    0 2px 0 #7c2d12,
+    0 4px 18px rgba(255, 215, 0, 0.45);
 }
 
 .sub {
-  color: #94a3b8;
+  color: #cbd5e1;
   margin: 0 0 20px;
+  font-size: 17px;
 }
 
 .card {
-  background: #1e293b;
-  border: 1px solid #334155;
-  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 2px solid rgba(255, 215, 0, 0.35);
+  border-radius: 16px;
   padding: 16px;
   margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
 }
 
 .card h2 {
-  font-size: 16px;
+  font-size: 18px;
   margin: 0 0 8px;
+  color: #fde68a;
 }
 
 .card p {
@@ -60,10 +132,104 @@ h1 {
   line-height: 1.5;
 }
 
-.countdown {
-  font-size: 22px;
+.price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.price-line-label {
   font-weight: 700;
+  color: #fde68a;
+}
+
+.price-line-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: #4ade80;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 14px rgba(74, 222, 128, 0.5);
+}
+
+/* Three market cards: pick a question. */
+.market-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 560px) {
+  .market-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+.market-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 12px;
+  border-radius: 14px;
+  border: 2px solid rgba(148, 163, 184, 0.4);
+  background: linear-gradient(160deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+  color: #f1f5f9;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+  transform: perspective(600px) rotateX(0deg);
+}
+
+.market-card:hover {
+  transform: perspective(600px) rotateX(4deg) translateY(-2px);
+  border-color: rgba(255, 215, 0, 0.7);
+}
+
+.market-card.selected {
+  border-color: #ffd700;
+  box-shadow:
+    0 0 0 2px rgba(255, 215, 0, 0.35),
+    0 10px 26px rgba(255, 215, 0, 0.25);
+  transform: perspective(600px) rotateX(2deg) translateY(-2px);
+  background: linear-gradient(160deg, #14532d, #0f172a);
+}
+
+.market-card-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.market-card-q {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.market-card-price {
+  font-size: 13px;
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.question-card {
+  border-color: rgba(255, 215, 0, 0.6);
+  background: linear-gradient(160deg, rgba(20, 83, 45, 0.55), rgba(15, 23, 42, 0.85));
+}
+
+.countdown {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffd700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
 }
 
 .rule {
@@ -83,29 +249,40 @@ h1 {
 .price {
   flex: 1;
   text-align: center;
-  padding: 12px 8px;
-  border-radius: 10px;
-  background: #0f172a;
-  border: 1px solid #334155;
+  padding: 14px 8px;
+  border-radius: 14px;
+  background: rgba(2, 6, 23, 0.7);
+  border: 2px solid #334155;
 }
 
 .price .label {
   font-size: 13px;
   color: #94a3b8;
+  font-weight: 700;
 }
 
 .price .value {
-  font-size: 28px;
-  font-weight: 700;
+  font-size: 36px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+.price.yes {
+  border-color: rgba(74, 222, 128, 0.6);
 }
 
 .price.yes .value {
   color: #4ade80;
+  text-shadow: 0 0 16px rgba(74, 222, 128, 0.55);
+}
+
+.price.no {
+  border-color: rgba(248, 113, 113, 0.6);
 }
 
 .price.no .value {
   color: #f87171;
+  text-shadow: 0 0 16px rgba(248, 113, 113, 0.55);
 }
 
 .buttons {
@@ -113,33 +290,95 @@ h1 {
   gap: 12px;
 }
 
-button {
+/* Big juicy Christmas buttons: glossy, thick bottom edge, squash on press. */
+.fun-btn {
   flex: 1;
-  padding: 14px 10px;
-  font-size: 16px;
-  font-weight: 700;
+  padding: 16px 10px 14px;
+  font-size: 17px;
+  font-weight: 800;
+  font-family: inherit;
   border: none;
-  border-radius: 10px;
+  border-radius: 18px;
   cursor: pointer;
-  color: #0f172a;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.15s ease;
+}
+
+.fun-btn .btn-emoji {
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.fun-btn .btn-sub {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.95;
 }
 
 button.yes {
-  background: #4ade80;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 55%, #16a34a 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 #14532d,
+    0 10px 22px rgba(34, 197, 94, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 button.no {
-  background: #f87171;
+  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 55%, #b91c1c 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 #7f1d1d,
+    0 10px 22px rgba(239, 68, 68, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 button.claim {
-  background: #fbbf24;
+  background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 #78350f,
+    0 10px 22px rgba(245, 158, 11, 0.45);
   width: 100%;
+  color: #1c1917;
+  text-shadow: none;
+  margin-top: 8px;
 }
 
-button:disabled {
+.fun-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.fun-btn:active:not(:disabled) {
+  transform: translateY(5px) scale(0.98);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.fun-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.small-btn {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffd700;
+  background: rgba(255, 215, 0, 0.12);
+  color: #ffd700;
+  cursor: pointer;
 }
 
 .mono {
@@ -158,6 +397,21 @@ button:disabled {
   font-size: 14px;
   line-height: 1.5;
   word-break: break-word;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+.msg.ok {
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.5);
+}
+
+.status-line {
+  font-size: 14px;
+  font-style: italic;
+  color: #fde68a;
 }
 
 .demo-tag {
@@ -173,6 +427,11 @@ button:disabled {
 footer {
   margin-top: 24px;
   font-size: 13px;
-  color: #64748b;
+  color: #94a3b8;
   line-height: 1.6;
+}
+
+footer .version {
+  color: #ffd700;
+  font-weight: 700;
 }
