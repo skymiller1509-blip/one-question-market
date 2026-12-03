@@ -53,6 +53,14 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
       if (fund && !fund.funded && empty) {
         setError(fund.reason);
         setStatus("error");
+      } else if (balances.sol === 0) {
+        // Funded with mUSDC but no SOL for fees: the wallet looks ready
+        // but every trade would fail. Say so plainly instead of letting
+        // the first tap fail.
+        setError(
+          "Your wallet has test mUSDC but no SOL for fees — the devnet faucet is dry on SOL right now. Try a fresh wallet, or come back later.",
+        );
+        setStatus("error");
       } else {
         setError(null);
         setStatus("ready");
