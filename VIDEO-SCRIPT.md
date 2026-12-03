@@ -114,3 +114,4 @@ when you tap are part of the demo.
 - [x] Christmas page live: 3D gifts and coins, snow, fun buttons, Jingle Bells + confetti on trade
 - [ ] 60-second insurance capture of the flow working, saved separately
 - [ ] Strike prices and resolution rule visible on the page (they are — check on the phone on filming day)
+- [ ] Burner wallet shows SOL above 0 (it pays the fees) — if it shows 0 SOL, tap "New wallet" and wait; the page says plainly if fees are the problem. The faucet currently pays mUSDC but no SOL, so the app tries a devnet SOL airdrop as a fallback.
