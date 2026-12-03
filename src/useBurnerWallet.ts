@@ -46,26 +46,39 @@ export function useBurnerWallet(opts: { storageKey?: string; rpc?: string } = {}
     if (!keypair) return;
     let cancelled = false;
     setStatus("funding");
-    ensureFunded(connection, keypair.publicKey).then(({ balances, fund }) => {
-      if (cancelled) return;
-      setBalances(balances);
-      const empty = balances.sol === 0 || balances.usdc === 0;
-      if (fund && !fund.funded && empty) {
-        setError(fund.reason);
-        setStatus("error");
-      } else if (balances.sol === 0) {
-        // Funded with mUSDC but no SOL for fees: the wallet looks ready
-        // but every trade would fail. Say so plainly instead of letting
-        // the first tap fail.
+    setError(null);
+    ensureFunded(connection, keypair.publicKey)
+      .then(({ balances, fund }) => {
+        if (cancelled) return;
+        setBalances(balances);
+        const empty = balances.sol === 0 || balances.usdc === 0;
+        if (fund && !fund.funded && empty) {
+          setError(fund.reason);
+          setStatus("error");
+        } else if (balances.sol === 0) {
+          // Funded with mUSDC but no SOL for fees: the wallet looks ready
+          // but every trade would fail. Say so plainly instead of letting
+          // the first tap fail.
+          setError(
+            "Your wallet has test mUSDC but no SOL for fees — the devnet faucet is dry on SOL right now. Try a fresh wallet, or come back later.",
+          );
+          setStatus("error");
+        } else {
+          setError(null);
+          setStatus("ready");
+        }
+      })
+      .catch((e) => {
+        // Never leave the page stuck on "Setting up…" with no error and
+        // no address: any funding failure lands here as a plain error.
+        if (cancelled) return;
         setError(
-          "Your wallet has test mUSDC but no SOL for fees — the devnet faucet is dry on SOL right now. Try a fresh wallet, or come back later.",
+          e instanceof Error
+            ? `Could not reach devnet to set up your wallet: ${e.message}. Check your connection and tap “New wallet” to try again — or copy the address above and send it to be funded directly.`
+            : "Could not reach devnet to set up your wallet. Check your connection and tap “New wallet” to try again — or copy the address above and send it to be funded directly.",
         );
         setStatus("error");
-      } else {
-        setError(null);
-        setStatus("ready");
-      }
-    });
+      });
     return () => {
       cancelled = true;
     };
